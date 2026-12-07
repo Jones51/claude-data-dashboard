@@ -1,93 +1,74 @@
-# Dashboard de Vendas com Claude (Focinho Pet Shop)
+# Sales Dashboard with Claude — Focinho Pet Shop
 
-## Introdução
+![Claude](https://img.shields.io/badge/Claude-dashboards-D97757)
+![Google Sheets](https://img.shields.io/badge/source-Google_Sheets-34A853)
+![D3.js](https://img.shields.io/badge/charts-D3.js-F9A03C)
 
-Este projeto é um estudo prático da criação de dashboards com o **Claude**, usando o recurso de dashboards de dados no Claude (Cowork). O caso de uso é a **Focinho**, uma loja online de produtos pet: a partir de uma planilha do Google Sheets com um pedido por linha (jan/2025 até hoje), o dashboard compara 2026 com o mesmo período de 2025.
+A live sales dashboard for **Focinho**, an online pet supplies store: it reads one row per order from Google Sheets and compares 2026 with the same period of 2025. It was built by describing the business questions to Claude in natural language, without a BI tool. The dashboard interface is in Portuguese.
 
-O ponto central do estudo: o painel inteiro (consulta aos dados, regras de negócio, cálculos, gráficos e visual) foi construído **conversando em linguagem natural**, sem abrir uma ferramenta de BI. O dashboard fica ligado na planilha e se atualiza com um clique.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/architecture-dark.png">
+  <img alt="Data flow: orders in Google Sheets are read live through the Sheets connector, typed by a JavaScript loader, turned into business metrics and drawn with D3." src="docs/diagrams/architecture.png" width="100%">
+</picture>
 
-## Problema de negócio
+## 🎯 Business problem
 
-A loja registra todos os pedidos numa planilha, mas a planilha sozinha não responde rápido às perguntas da gestão:
+The store records every order in a spreadsheet, which does not quickly answer what management asks:
 
-- Quanto vendemos e quanto sobrou de lucro em 2026, comparado com 2025?
-- Quais canais e categorias puxam o resultado?
-- Onde estamos perdendo dinheiro: cancelamento, devolução, desconto e comissão de marketplace?
+- How much did we sell and how much profit was left, compared with last year?
+- Which channels and categories drive the result?
+- Where is money being lost: cancellations, returns, discounts and marketplace commission?
 
-O objetivo foi ter um painel vivo, ligado à planilha, que responda essas perguntas e mude todos os números juntos ao filtrar por canal.
+## ✅ Results
 
-## Metodologia
+Year to date up to 20 Oct 2026, against the same dates of 2025:
 
-O dashboard foi construído em iterações, cada uma com um pedido em texto (os pedidos estão em [`estudo/PROMPTS.md`](estudo/PROMPTS.md)):
+- **Revenue R$ 149.7k (+32.2%)** and **profit R$ 54.9k (+26.4%)**: profit grows more slowly than revenue, so margin is falling (36.7%, −1.6 p.p.)
+- **R$ 18.1k lost (+71.8%)** to cancellations, returns and discounts; discounts and cancellations grew the most
+- **The website is the most profitable channel.** The marketplace sells the most, but its 15% commission takes about a third of its profit: margin of 27% against 42–44% in the other channels
+- **Marketplace and app grow the fastest** in profit (+49% and +44%); WhatsApp has the highest cancellation rate (7.0%)
 
-1. **Conexão com os dados:** conectar o Google Sheets ao Claude e apontar a planilha `Base_Pedidos_Focinho`. O Claude explorou as colunas (canal, categoria, status, desconto, valor, custo) antes de desenhar o painel.
-2. **Primeira versão:** KPIs de vendas e lucro 2026 x 2025 (mesmo período, até o último pedido da planilha), gráfico mês a mês, perdas, tabelas por canal e categoria e filtro de canal.
-3. **Visual profissional:** tema escuro com degradê, painéis em efeito vidro (glassmorphism), paleta azul/roxo e números grandes, sem mudar nenhum cálculo.
-4. **Regras de negócio que não estão na planilha:**
-   - faturamento e lucro contam só pedidos **Entregues**; cancelados e devolvidos ficam fora, mas somados à parte;
-   - **15% de comissão** do Marketplace descontada do lucro dos pedidos desse canal.
-5. **Ajustes finos:** remoção de textos, troca de título e rótulos direto no editor do painel.
-6. **Verificação:** a cada mudança, o próprio painel reporta se rodou sem erro (checagem automática da página), e os erros encontrados foram corrigidos na hora.
+<img alt="Dashboard header with revenue, profit, margin, delivered orders, average ticket and a month by month chart of 2026 against 2025" src="images/01.png" width="100%">
 
-## Habilidades e tecnologias
+<img alt="Losses by cancellations, returns, discounts and marketplace commission, followed by the profitability table by sales channel" src="images/02.png" width="100%">
 
-- **Claude (Cowork) + dashboards de dados:** criação do painel por conversa, consulta ao vivo, cálculos rastreáveis (cada número mostra de onde veio).
-- **Conector Google Sheets:** leitura ao vivo da aba `Pedidos` (`get_values`, faixa `Pedidos!A1:O`).
-- **JavaScript + D3.js:** cálculos (`dash.calc`), transformação dos dados (`dash.loader`) e gráficos (linhas, barras, tooltips).
-- **HTML/CSS:** layout responsivo, tema escuro, efeito vidro com `backdrop-filter`.
-- **Modelagem de negócio:** comparação de períodos equivalentes (YTD), margem, ticket médio, taxas de cancelamento, devolução e desconto, comissão por canal.
+## 🧰 What's inside
 
-## Estrutura do repositório
+| Component | How | Where to look |
+| --- | --- | --- |
+| **Live query** | Google Sheets connector, `get_values` over `Pedidos!A1:O` | [`dashboard/dataset_pedidos.json`](dashboard/dataset_pedidos.json) |
+| **Loader** | Maps column names, parses Brazilian currency and dates | [`dashboard/index.html`](dashboard/index.html) |
+| **Business metrics** | `dash.calc` blocks for the period, KPIs, monthly series, channels and categories | [`dashboard/index.html`](dashboard/index.html) |
+| **Visuals** | D3.js line and bar charts, tables, channel filter, dark glass-style layout | [`dashboard/index.html`](dashboard/index.html) |
+| **Prompts** | The requests made to Claude, in order, and what each one changed (in Portuguese) | [`docs/PROMPTS.md`](docs/PROMPTS.md) |
 
+## 📐 Metric definitions
+
+- **Period:** 1 January to the date of the latest 2026 order, compared with the same dates of 2025
+- **Revenue:** total value, after discount, of orders with status *delivered*
+- **Profit:** revenue minus product cost and minus the 15% commission on delivered marketplace orders. Shipping, taxes and fixed expenses are not included
+- **Cancellations and returns:** value of those orders, kept out of revenue; the rate is over the value of all orders in the period
+- **Discounts:** discount given on delivered orders; the rate is over the full price
+
+## 💻 Run it yourself
+
+`dashboard/index.html` runs inside a Claude dashboard, which provides `dash` (data, filters, calculations) and `d3`; it does not open on its own in a browser.
+
+1. Create a Google Sheet with a `Pedidos` tab and these headers: `Pedido`, `Data`, `Canal`, `Categoria`, `Produto`, `Quantidade`, `Preço Unitário (R$)`, `Desconto (R$)`, `Valor Total (R$)`, `Custo (R$)`, `Cupom`, `Pagamento`, `Região`, `Cliente`, `Status`
+2. Connect Google Sheets to Claude and ask for a dashboard over that sheet, using the files in `dashboard/` as reference
+3. Point `spreadsheetId` in `dataset_pedidos.json` to your sheet
+
+## ⚠️ Known limitations
+
+- The compared years (2026 and 2025) and the 15% commission are fixed in the code
+- The order data is not included in the repository
+- There are no automated tests
+
+## 📁 Project layout
+
+```text
+.
+├── dashboard/        # page, live query definition and settings
+├── docs/             # prompts and architecture diagrams
+└── images/           # dashboard screenshots
 ```
-claude-data-dashboard/
-├── dashboard/
-│   ├── index.html             # página do dashboard (HTML, CSS, cálculos e gráficos)
-│   ├── dataset_pedidos.json   # definição da consulta ao vivo no Google Sheets
-│   └── config.json            # título, idioma e filtro padrão
-├── estudo/
-│   └── PROMPTS.md             # os pedidos feitos ao Claude, em ordem, e o que cada um mudou
-├── images/                    # prints do dashboard
-└── README.md
-```
-
-> O `index.html` roda dentro do dashboard do Claude, que fornece `dash` (dados, filtros, cálculos) e `d3`. Ele não abre sozinho no navegador; está aqui para estudo do código.
-
-## Como cada número é calculado
-
-- **Período:** de 1º de janeiro até a data do último pedido de 2026 na planilha, comparado com as mesmas datas de 2025.
-- **Faturamento:** soma do Valor Total (já com desconto) dos pedidos com status Entregue.
-- **Lucro:** faturamento − custo dos produtos − 15% de comissão sobre os pedidos entregues no Marketplace. Não inclui frete, impostos ou despesas fixas.
-- **Cancelamentos e devoluções:** valor dos pedidos com esse status, fora do faturamento. A taxa é sobre o valor de todos os pedidos do período.
-- **Descontos:** soma da coluna Desconto nos pedidos entregues. A taxa é sobre o preço cheio.
-
-## Insights
-
-Até 20/10/2026, comparado com o mesmo período de 2025:
-
-- **Faturamento de R$ 149,7 mil (+32,2%)** e **lucro de R$ 54,9 mil (+26,4%)**. O lucro cresce menos que o faturamento: a margem está caindo.
-- **Perdas de R$ 18,1 mil (+71,8%)** com cancelamentos, devoluções e descontos. Descontos e cancelamentos foram os que mais cresceram; as devoluções ficaram estáveis.
-- **O Site é o canal que mais dá lucro.** O Marketplace é o que mais fatura, mas a comissão de 15% leva cerca de um terço do lucro dele, e a margem cai para ~27% contra 42–45% dos outros canais (dados de 30/09/2026).
-- **App e Marketplace são os que mais crescem** (~50% em lucro). O WhatsApp tem a maior taxa de cancelamento.
-- **Acessórios** têm a maior taxa de devolução entre as categorias (~12% do valor pedido).
-
-## Confiabilidade dos dados
-
-- A consulta é **ao vivo**: cada vez que o painel é aberto ou atualizado, ele lê a planilha de novo. Pedidos novos aparecem com um clique em atualizar.
-- Cada número do painel é ligado à sua origem: dá para clicar e ver a consulta, a transformação e a fórmula que geraram o valor.
-- A cada mudança, a página roda uma checagem automática (erros de código, números que não batem com a fonte) e o Claude corrige o que aparece antes de entregar.
-- Quem abre o painel usa o próprio acesso à planilha.
-
-## O que aprendi
-
-- Descrever o **problema de negócio**, e não o gráfico, gera um painel melhor: o Claude escolheu KPIs, comparações e cortes a partir das perguntas.
-- Regras que não estão nos dados (status válido, comissão) entram como texto e viram cálculo, com a definição registrada no próprio painel.
-- Mudanças só de visual não mexem nos números, porque os cálculos ficam separados do desenho.
-- Ainda vale revisar: o painel mostra a definição de cada número para que a regra possa ser conferida.
-
-## Projeto final
-
-<img width="1445" height="751" alt="01" src="https://github.com/user-attachments/assets/3b536762-3b78-4f45-a416-7e634ffd64d7" />
-
-<img width="1443" height="864" alt="02" src="https://github.com/user-attachments/assets/83594bbb-2ade-49bd-ae2f-bd814bff1a4e" />
-
