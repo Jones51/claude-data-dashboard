@@ -4,7 +4,7 @@
 ![Google Sheets](https://img.shields.io/badge/source-Google_Sheets-34A853)
 ![D3.js](https://img.shields.io/badge/charts-D3.js-F9A03C)
 
-A live sales dashboard for **Focinho**, an online pet supplies store: it reads one row per order from Google Sheets and compares 2026 with the same period of 2025. It was built by describing the business questions to Claude in natural language, without a BI tool. The dashboard interface is in Portuguese.
+A live sales dashboard for **Focinho**, a fictitious online pet supplies store: it reads one row per order from Google Sheets and compares 2026 with the same period of 2025. It was built by describing the business questions to Claude in natural language, without a BI tool. The dashboard interface is in Portuguese. The store and its figures are fictitious.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/architecture-dark.png">

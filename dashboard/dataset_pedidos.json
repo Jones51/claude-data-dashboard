@@ -3,7 +3,7 @@
   "source": {
     "args": {
       "range": "Pedidos!A1:O",
-      "spreadsheetId": "1lYjTab3dt5BSnB0h0ZII_VlD5hvcHUxm-N8GY-awAjA"
+      "spreadsheetId": "YOUR_SPREADSHEET_ID"
     },
     "connector": "Google Sheets",
     "kind": "call",
